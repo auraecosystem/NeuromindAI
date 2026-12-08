@@ -1,170 +1,185 @@
----
-File: neomind_hardware_manual.pdf
-Function: Full multi-page manual including diagrams, CFML reference, and sample code
----
+# NeuromindAI
 
-# NeomindAI Deluxe Documentation
+NeuromindAI is a modular cognition and robotics research project for autonomous systems. It explores the connection between perception, neural computation, decision-making, memory, learning, and physical execution.
 
-Welcome to ***NeomindAI***, your next-generation cognition engine.  
-All hardware, configurations, and manuals are included here in one structured overview.
+The repository contains experimental Python, C++, Arduino, and ROS 2-related components. Not every component is packaged as a runnable application yet; build status and known integration gaps are documented below.
 
----
+## System model
 
-> ## Files Overview
-
-<details>
-<summary>ASCII Diagram</summary>
-
-> **File:** `neomind_board.txt`  
-**Function:** Quick text-based visual reference of the board layout.
-> 
-```md
-Neomind Board v1
-+——————————+
-| USB PORT                     |
-| [====================]       |
-| Microcontroller ATmega328P   |
-| Digital Pins 0-13            |
-| Analog Pins A0-A5            |
-| Power Pins GND,5V,3.3V,VIN   |
-| Reset Button                 |
-+——————————+
-</details>
-``
-<details>
-<summary>CFML / XML Configuration</summary>
-```
-**File:** `neomind_hardware.cfml`  
-**Function:** Machine-readable board definition for simulation and automation.
-> 
-```cfml
-<neomind_hardware>
-    <name>Neomind Board v1</name>
-    <usb_port>
-        <type>USB-B</type>
-        <supports>power, serial, firmware_upload</supports>
-    </usb_port>
-    <microcontroller>
-        <chip>ATmega328P</chip>
-        <flash>32KB</flash>
-        <sram>2KB</sram>
-        <clock>16MHz</clock>
-    </microcontroller>
-    <digital_pins count="14">
-        <pwm>[3,5,6,9,10,11]</pwm>
-        <serial rx="0" tx="1"/>
-    </digital_pins>
-    <analog_pins count="6">
-        <pins>A0,A1,A2,A3,A4,A5</pins>
-    </analog_pins>
-    <power>
-        <pins>GND,5V,3.3V,VIN</pins>
-    </power>
-    <reset_button>true</reset_button>
-</neomind_hardware>
-
-</details>
-
-
-<details>
-<summary>Markdown Documentation</summary>
-
-File: neomind_hardware_manual.pdf
-Function: Full multi-page manual including diagrams, CFML reference, and sample code
-```
-
-File: `neomind_board.md`
-Function: Markdown version of ASCII diagram, suitable for GitHub or online docs.
-> 
-```md
-# Neomind Board v1
-
-Neomind Board v1
-+——————————+
-| USB PORT                     |
-| Microcontroller ATmega328P   |
-| Digital Pins 0-13            |
-| Analog Pins A0-A5            |
-| Power Pins GND,5V,3.3V,VIN   |
-| Reset Button                 |
-+——————————+
-
-
-
-</details>
-
-
-<details>
-<summary>TXT File</summary>
-
-```
-File: `neomind_board.txt`
-Function: Plain text for editors or quick terminal reference.
-> 
-
- ```cfml
-Neomind Board v1
-+------------------------------+
-| USB PORT                     |
-| Microcontroller ATmega328P   |
-| Digital Pins 0-13            |
-| Analog Pins A0-A5            |
-| Power Pins GND,5V,3.3V,VIN   |
-| Reset Button                 |
-+------------------------------+
-
-</details>
-
-
-<details>
-<summary>PNG Diagram</summary>
-```
-File: neomind_hardware_manual.pdf
-Function: Full multi-page manual including diagrams, CFML reference, and sample code
-
-File: `neomind_board_styled.pdf`
-Function: Visual color-coded board layout.
-> 
-```pdf
-</details>
-
-
-<details>
-<summary>PDF Manual</summary>
-
-[Download PDF](data:application/pdf;base64,JVBERi0xLjQKJcfs…(truncated for brevity)…)
-
-</details>
-
-File: neomind_hardware_manual.pdf
-Function: Full multi-page manual including diagrams, CFML reference, and sample code
-```
-Documentation is maintained within this repository; see the local Docs/ and docs/ directories.
-⸻
-``
-# Quickstart
-
-Use the already checked-out NeuromindAI repository. This project does not clone or redirect to another repository.
-
-⸻
-
-
-> Notes:
-	•	ASCII/Markdown for reading.
-	•	CFML for machine-readable configuration.
-	•	PNG/PDF for visual reference.
-	•	Fully self-contained: everything embedded as Base64.
-	•	Perfect as a Dullo-style interactive homepage.
-
-
-> ```pas
+```text
 Sensors
-  ↓
-Sensory Cortex
-  ↓
-Decision Engine (ANN / DQN / PPO)
-  ↓
-Motor Cortex
-  ↓
-Actuators (Motors / Servos)
-  
+  │
+  ▼
+Perception / sensory processing
+  │
+  ▼
+Cognition and decision engine
+  ├── Artificial neural networks (ANN)
+  ├── Spiking neural networks (SNN)
+  ├── Reinforcement-learning experiments
+  └── Memory and state
+  │
+  ▼
+Action planning and safety checks
+  │
+  ▼
+Motor / actuator interface
+  │
+  ▼
+Environment feedback
+```
+
+The intended separation is:
+
+- **Cognition:** reasoning, decision-making, memory, and learning.
+- **Models:** ANN, SNN, and reinforcement-learning experiments.
+- **Perception:** camera, LiDAR, and other sensor inputs.
+- **Robotics:** ROS 2-related nodes, serial communication, Arduino firmware, and actuators.
+- **Swarm:** experimental robot-to-robot messaging.
+- **Infrastructure:** local configuration, simulation, and deployment support.
+
+## Repository areas
+
+| Path | Purpose |
+| --- | --- |
+| `sensors/` | Camera, LiDAR, model, and sensor utility modules |
+| `ros2/` | ROS 2 node and launch-file experiments |
+| `Arduino/`, `sensor/`, `serial/` | Microcontroller and serial-control experiments |
+| `robot_brain_system/` | Decision, reflex, and learning components |
+| `Braineuron.ai/` | Brain-oriented documentation, configuration, and scripts |
+| `docs/`, `Docs/` | Architecture, deployment, hardware, and project documentation |
+| `requirements.txt` | Root Python dependency list |
+| `Dockerfile` | Container build experiment |
+
+The repository contains legacy and experimental areas with overlapping responsibilities. This table describes the observed layout; it does not imply that every component is integrated into one executable.
+
+## Build and development
+
+### 1. Prerequisites
+
+The current build configuration uses Python 3.11 as its primary local baseline. A Python 3.11 interpreter and virtual-environment support are required.
+
+The root dependency file includes:
+
+- NumPy, OpenCV, scikit-learn, and PyYAML for numerical and perception work.
+- Nengo and PyTorch packages for neural-model experiments.
+- PySerial and Paho MQTT for device and messaging experiments.
+- Matplotlib, Pillow, and ruamel.yaml for visualization and configuration.
+
+Some dependencies, especially the PyTorch family, are large. Installation time and available wheel support depend on the host operating system and CPU/GPU environment.
+
+### 2. Create an isolated environment
+
+The following keeps the Python environment outside the repository checkout:
+
+```bash
+python3.11 --version
+
+VENV_DIR="${NEOMINDAI_VENV:-$HOME/.venvs/neomindai}"
+python3.11 -m venv "$VENV_DIR"
+source "$VENV_DIR/bin/activate"
+
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements.txt
+```
+
+To use a different environment location, set `NEOMINDAI_VENV` before running the commands:
+
+```bash
+export NEOMINDAI_VENV="$HOME/.venvs/neomindai-dev"
+```
+
+### 3. Verify Python dependencies
+
+With the virtual environment activated:
+
+```bash
+python - <<'PY'
+import cv2
+import matplotlib
+import nengo
+import numpy
+import paho.mqtt.client
+import PIL
+import ruamel.yaml
+import serial
+import sklearn
+import torch
+import torchvision
+import torchaudio
+import yaml
+
+print("NeuromindAI Python dependencies: import check passed")
+print("PyTorch:", torch.__version__)
+PY
+```
+
+This checks that the root requirements can be imported. It does not validate model accuracy, hardware communication, or end-to-end robot behavior.
+
+### 4. ROS 2 development status
+
+The repository contains ROS 2-related Python files under `ros2/`, including sensor, motor, and swarm node experiments. A ROS 2 installation is therefore relevant when developing those components.
+
+However, the current root tree does not contain a ROS 2 package manifest (`package.xml`) or a corresponding package build definition for the `ros2/` directory. The launch file also references a package and node executables that are not yet fully declared as an installable ROS 2 package.
+
+**Consequently, `colcon build` is not a verified build command for this checkout yet.** Before enabling a workspace build, the ROS 2 component needs package metadata, declared runtime dependencies, installed node entry points, and a launch-file installation rule. These are implementation tasks, not assumptions made by this README.
+
+On a machine with ROS 2 installed, source the selected ROS 2 underlay before working on ROS 2 nodes:
+
+```bash
+source /opt/ros/<distro>/setup.bash
+```
+
+Replace `<distro>` with the locally installed distribution. This command only configures the shell; it does not make the current ROS 2 directory buildable by itself.
+
+### 5. Hardware and simulation safety
+
+Some scripts open a serial device directly (for example, `/dev/ttyUSB0`) and may enter a continuous read/control loop. Do not run hardware-facing scripts until the correct device, baud rate, wiring, motor power, and emergency-stop behavior have been checked.
+
+The current `simulate.py` is serial-device-oriented rather than a self-contained, hardware-free simulator. It should not be treated as a safe desktop smoke test.
+
+## Tests and validation
+
+A complete, consistently wired root test suite has not yet been established. The repository's CI definitions currently differ in their Python versions and test/install behavior; some commands are conditional or tolerate failures. Do not interpret a green workflow as proof of complete hardware or robotics validation.
+
+For now, validate changes at the component level:
+
+1. Check Python syntax for the specific files changed.
+2. Run focused unit tests when they exist for the component.
+3. Verify imports in the isolated environment.
+4. Test ROS 2 nodes in a ROS 2 environment after package metadata is added.
+5. Test serial and actuator code only with the correct hardware setup and a safe stop procedure.
+
+Example syntax check for a selected module:
+
+```bash
+python -m py_compile path/to/changed_module.py
+```
+
+## Hardware reference
+
+- Board overview: [`Docs/neomind_board.txt`](Docs/neomind_board.txt)
+- Wiring notes: [`Docs/Wiring.md`](Docs/Wiring.md)
+- Arduino board definition: [`docs/hardware/Arduino.cfml`](docs/hardware/Arduino.cfml)
+- Robotics blueprint: [`Docs/blueprint.md`](Docs/blueprint.md)
+
+The board documentation describes an ATmega328P-based board. Confirm the actual board revision and electrical specifications before connecting motors or external loads.
+
+## Architecture and project documentation
+
+- [Introduction](docs/introduction.mdx)
+- [Architecture overview](Docs/blueprint.md)
+- [Neurobot concept](docs/neurobot.md)
+- [Deployment notes](docs/deployment.mdx)
+- [Build-up and verification notes](Docs/buildup.md)
+
+## Current build limitations
+
+The repository is an active research codebase, not yet a single reproducible release build. The most important build-system gaps are:
+
+- No root Python package metadata is present, so editable installation (`pip install -e .`) is not currently a supported setup step.
+- The ROS 2 directory is not yet a complete colcon package.
+- CI configuration uses inconsistent Python versions and contains permissive commands that can hide failures.
+- A root-level automated test suite and a verified hardware-free simulation path are still needed.
+
+These limitations are stated explicitly so contributors can distinguish working setup steps from planned integration work.
