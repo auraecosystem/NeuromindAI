@@ -188,7 +188,7 @@ The board documentation describes an ATmega328P-based board. Confirm the actual 
 The repository is an active research codebase, not yet a single reproducible release build. The most important build-system gaps are:
 
 - No root Python package metadata is present, so editable installation (`pip install -e .`) is not currently a supported setup step.
-- The ROS 2 directory is not yet a complete colcon package.
+- ROS 2 package scaffolding is present, but colcon compilation and launch/runtime behavior remain unverified.
 - CI configuration uses inconsistent Python versions and contains permissive commands that can hide failures.
 - A root-level automated test suite and a verified hardware-free simulation path are still needed.
 
