@@ -144,7 +144,13 @@ class NeoMindAttention(nn.Module):
             scores = scores.masked_fill(~causal[None, None, :, :],
                                         torch.finfo(scores.dtype).min)
             if mask is not None:
-                scores = scores.masked_fill(mask == 0, torch.finfo(scores.dtype).min)
+                current_mask = mask
+                if current_mask.ndim == 2:
+                    current_mask = current_mask[:, None, None, :]
+                elif current_mask.ndim == 3:
+                    current_mask = current_mask[:, None, :, :]
+                scores = scores.masked_fill(current_mask == 0,
+                                            torch.finfo(scores.dtype).min)
             probs = self.attn_dropout(F.softmax(scores, dim=-1))
             context = torch.matmul(probs, v_expanded)
 
