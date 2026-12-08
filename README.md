@@ -118,7 +118,7 @@ This checks that the root requirements can be imported. It does not validate mod
 
 ### 4. ROS 2 development status
 
-The repository contains ROS 2-related Python files under `ros2/`, including sensor, motor, and swarm node experiments. A ROS 2 installation is therefore relevant when developing those components.
+The repository contains ROS 2 Python nodes under `ros2/` for synthetic LiDAR publishing, serial motor commands, and MQTT swarm telemetry. A ROS 2 installation is therefore relevant when developing those components. The current LiDAR node publishes deterministic synthetic ranges with populated `LaserScan` metadata; it is not connected to a physical LiDAR sensor.
 
 The `ros2/` directory now has an initial `ament_python` package definition (`package.xml`, `setup.py`, `setup.cfg`), a package resource marker, and installed entry points for the three node modules currently present. The launch file was aligned to those implemented nodes; it no longer references the absent IMU and camera executables.
 
@@ -189,6 +189,7 @@ The repository is an active research codebase, not yet a single reproducible rel
 
 - No root Python package metadata is present, so editable installation (`pip install -e .`) is not currently a supported setup step.
 - ROS 2 package scaffolding is present, but colcon compilation and launch/runtime behavior remain unverified.
+- The ROS 2 LiDAR publisher emits synthetic data only; physical sensor acquisition and calibration are not implemented.
 - CI configuration uses inconsistent Python versions and contains permissive commands that can hide failures.
 - A root-level automated test suite and a verified hardware-free simulation path are still needed.
 
