@@ -223,3 +223,85 @@ Execution status
 My recommendation: Do not merge yet. Resolve the exposed credentials first, reconcile the branch, and run the tests.
 
 All work stayed within auraecosystem/NeuromindAI. No third-party repositories or websites were modified.
+
+
+---
+
+## 7. Reproducible build guidance (reviewed 2026-12-08)
+
+This section records the build requirements derived from the repository's current files and the reusable build practices reviewed from the Lyrical README. Only project-specific requirements are carried over; NavMap APIs, links, and package assumptions are not applicable to NeuromindAI.
+
+### Verified repository facts
+
+- The root `requirements.txt` declares NumPy, OpenCV, scikit-learn, PyYAML, Nengo, PySerial, Paho MQTT, PyTorch, torchvision, torchaudio, Matplotlib, Pillow, and ruamel.yaml.
+- The generic build manifest and Dockerfile specify Python 3.11.
+- One CI workflow configures Python 3.12, while another uses Python 3.11. The project's CI Python version is therefore inconsistent.
+- The root has no `setup.py` or `pyproject.toml`; editable installation with `pip install -e .` is not currently supported by repository metadata.
+- The `ros2/` directory contains node and launch experiments, but no `package.xml` or ROS 2 package build definition was found at the reviewed paths.
+- No root `tests/` directory was found in the reviewed repository tree. Existing CI test commands therefore need reconciliation with the actual test layout.
+- The current `simulate.py` opens a serial device at `/dev/ttyUSB0` and enters a continuous hardware I/O loop. It is not a hardware-free simulation command.
+
+### Recommended local Python build
+
+Use a dedicated virtual environment and keep generated environment files outside the source checkout:
+
+```bash
+python3.11 --version
+
+VENV_DIR="${NEOMINDAI_VENV:-$HOME/.venvs/neomindai}"
+python3.11 -m venv "$VENV_DIR"
+source "$VENV_DIR/bin/activate"
+
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements.txt
+```
+
+Verify imports after installation:
+
+```bash
+python - <<'PY'
+import cv2, matplotlib, nengo, numpy, paho.mqtt.client
+import PIL, ruamel.yaml, serial, sklearn, torch, torchvision, torchaudio, yaml
+print("NeuromindAI dependency import check passed")
+print("PyTorch:", torch.__version__)
+PY
+```
+
+This is an environment/dependency check only. It does not establish that the full application, model training, ROS 2 graph, or physical robot works.
+
+### ROS 2 build prerequisites
+
+Do not advertise `colcon build` as a supported project build until the ROS 2 subtree has:
+
+1. A valid `package.xml` with declared dependencies.
+2. A ROS 2 Python package/build definition and installable node entry points.
+3. Launch-file installation metadata.
+4. Consistent package and executable names matching the launch descriptions.
+5. Focused tests that can run in the selected ROS 2 distribution.
+
+After those items are implemented, build from a workspace with the ROS 2 underlay sourced and run the package tests. The current checkout has not passed a ROS 2 build.
+
+### CI and validation corrections still required
+
+- Select one supported Python version and align all CI/build/container configuration.
+- Remove permissive `|| true` handling from required dependency installation, tests, and simulation steps so failures are visible.
+- Do not run serial-connected scripts as generic CI smoke tests.
+- Add a real root test layout or update CI to the actual component test locations.
+- Add package metadata before using `pip install -e .`.
+- Add ROS 2 package metadata before invoking `colcon build`.
+
+### Evidence and status
+
+| Item | Status |
+| --- | --- |
+| Root requirements inspected | Verified |
+| Python 3.11 build baseline found | Verified in build configuration and Dockerfile |
+| Python version consistency across CI | Not satisfied |
+| Python dependency installation | Not run in this review |
+| Dependency import check | Not run in this review |
+| ROS 2 package metadata | Not found in reviewed root/ROS 2 paths |
+| ROS 2 colcon build | Not run; package scaffolding is incomplete |
+| Root automated test suite | Not found in reviewed tree |
+| Hardware operation | Not tested |
+
+This guidance documents a reproducible setup path without claiming that the complete NeuromindAI stack currently builds or runs end-to-end.
