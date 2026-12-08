@@ -47,7 +47,7 @@ def extract_numeric_features(repo_path):
             with open(path, "r", encoding="utf-8", errors="ignore") as handle:
                 content = handle.read()
             features.append([
-                content.count("\\n"), len(content.split()), len(content),
+                content.count("\n"), len(content.split()), len(content),
                 content.count("def "), content.count("class "), content.count("#")
             ])
         except (OSError, UnicodeError):
