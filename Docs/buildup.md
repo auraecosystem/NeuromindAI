@@ -363,6 +363,8 @@ ros2 pkg executables neurobot_ros2
 | Launch file references only implemented nodes | Verified in repository |
 | Motor/MQTT initialization removed from module import | Verified by source inspection |
 | Synthetic LiDAR scan metadata populated | Verified by source inspection |
+| LiDAR node syntax check | Passed (AST parse) |
+| LiDAR publisher behavior | Passed with ROS message/node stubs: 360 samples, timestamp, frame, angular geometry, and range bounds checked |
 | Physical LiDAR driver | Not implemented |
 | Python syntax check for the updated LiDAR node | Passed (AST parse and scan-geometry/range invariant checks) |
 | ROS 2 colcon build | Not run |
