@@ -1,0 +1,154 @@
+# NeuromindAI repository review
+
+Repository: auraecosystem/NeuromindAI⁠￼
+
+I’ll treat this as an inspection-only project review.
+
+* No third-party repositories or websites will be connected or updated.
+* No external project integrations or source mirrors.
+* No commits, pushes, or repository modifications without explicit authorization.
+* Preserve the repository’s existing architecture and functionality.
+
+1. Verified repository status
+
+Property	Observed
+Repository	auraecosystem/NeuromindAI
+Visibility	Public
+Default branch	main
+Primary language metadata	C++
+Commits	Not independently verified
+Open issues	0
+License	Not declared
+Description	Missing
+
+The GitHub repository metadata and root directory were accessible. auraecosystem/NeuromindAI · GitHub
+
+2. Architecture discovered
+
+The repository currently contains several technical areas:
+
+NeuromindAI architecture
+
+NeuromindAI
+
+Proposed unified cognition and robotics system
+
+AI / Neural
+
+* PyTorch
+* Neural networks
+* Spiking neural networks
+* Reinforcement learning
+
+Robotics
+
+* Arduino
+* Sensors
+* Micro-ROS
+* Actuators
+
+Infrastructure
+
+* Docker
+* Python
+* PostgreSQL
+* CFML
+
+Model research
+
+* RoPE
+* Attention
+* Numerical computation
+* Hybrid AI
+
+3. Critical findings
+
+These are code-level findings from the files inspected, not guesses.
+
+A. External repository synchronization
+
+Critical
+
+NeomindAI.py and neomind.py contain automatic cloning and pulling of 19 external repositories.
+
+This conflicts with your repository isolation requirement. The code should not automatically synchronize external projects.
+
+B. Public environment file
+
+Critical
+
+A .env file is tracked in the public repository. Its contents have not been inspected. Check it for exposed credentials and rotate any exposed secrets.
+
+C. Attention implementation
+
+High
+
+computation.py has a RoPE dimension mismatch: its frequency tensor uses twice the required number of elements.
+
+Its grouped-query attention and sliding-window implementation also need correction and tests.
+
+D. Docker configuration
+
+High
+
+* Hardcoded administrative passwords.
+* Dependency installation failures are silently ignored.
+* Compose references ./python, which does not match the inspected root directory’s Python capitalization.
+* The default container command does not provide a reliable application startup.
+
+E. Repository organization
+
+Medium
+
+Numerous overlapping directories, duplicate implementation files, command-like filenames, and unclear module boundaries.
+
+4. Recommended architecture
+
+My recommendation is to establish a clear separation between cognition, model execution, and physical robotics.
+
+NeuromindAI/
+├── core/
+│   ├── cognition/
+│   ├── reasoning/
+│   ├── memory/
+│   └── learning/
+├── models/
+│   ├── neural/
+│   ├── spiking/
+│   └── attention/
+├── robotics/
+│   ├── sensors/
+│   ├── actuators/
+│   ├── arduino/
+│   └── ros/
+├── runtime/
+├── hardware/
+├── infrastructure/
+├── tests/
+├── docs/
+└── README.md
+
+This is a proposed target, not an implemented change.
+
+5. Execution priorities
+
+Priority	Task	Status
+P0	Audit exposed credentials	Pending
+P0	Remove automatic external synchronization	Pending
+P1	Repair RoPE and attention	Pending
+P1	Correct Docker configuration	Pending
+P2	Establish module boundaries	Pending
+P2	Add unit and integration tests	Pending
+P3	Validate complete runtime	Pending
+
+6. Execution boundary
+
+No modifications made
+
+I inspected the repository and selected source files. I have not run its code, built its Docker images, or verified hardware operation.
+
+No external repositories, websites, or projects have been modified.
+
+Highest-priority next action: perform a controlled internal audit of NeuromindAI, starting with secret exposure and eliminating automatic external repository synchronization.
+
+I can proceed with the source-level repair plan while preserving the existing repository and keeping all work inside NeuromindAI.
