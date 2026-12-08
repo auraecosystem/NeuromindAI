@@ -139,16 +139,12 @@ Function: Visual color-coded board layout.
 File: neomind_hardware_manual.pdf
 Function: Full multi-page manual including diagrams, CFML reference, and sample code
 ```
-> [neomind.ai](https://github.com/QUBUHUB-incs/NeomindAI/docs/index.html#index.md)
+Documentation is maintained within this repository; see the local Docs/ and docs/ directories.
 ⸻
 ``
 # Quickstart
- ```bash
-git clone https://github.com/QUBUHUB-incs/NeomindAI.git
-cd NeomindAI
-npm install
-npm run dev
-```
+
+Use the already checked-out NeuromindAI repository. This project does not clone or redirect to another repository.
 
 ⸻
 
