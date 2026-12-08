@@ -324,6 +324,7 @@ The ROS 2 subtree now has an initial `ament_python` package definition:
 
 - The motor node now reads its serial device and baud rate from ROS parameters. A missing serial device is reported, and motor commands are ignored instead of crashing module import.
 - The swarm node now reads MQTT broker, port, and client ID from ROS parameters. MQTT connection is attempted during node initialization, not Python module import; unavailable MQTT does not prevent package discovery.
+- The LiDAR node now publishes deterministic synthetic ranges and fills the `LaserScan` timestamp, frame ID, angular geometry, scan timing, and range bounds. Its rate, sample count, range limits, and frame ID are configurable ROS parameters. It explicitly logs that the values are synthetic; a physical sensor driver remains unimplemented.
 
 Default parameters:
 | Node | Parameter | Default |
@@ -361,6 +362,8 @@ ros2 pkg executables neurobot_ros2
 | Three existing node entry points declared | Verified in repository |
 | Launch file references only implemented nodes | Verified in repository |
 | Motor/MQTT initialization removed from module import | Verified by source inspection |
+| Synthetic LiDAR scan metadata populated | Verified by source inspection |
+| Physical LiDAR driver | Not implemented |
 | Python syntax check | Pending |
 | ROS 2 colcon build | Not run |
 | Launch/runtime test | Not run |
