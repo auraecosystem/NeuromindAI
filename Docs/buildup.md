@@ -229,7 +229,7 @@ All work stayed within auraecosystem/NeuromindAI. No third-party repositories or
 
 ## 7. Reproducible build guidance (reviewed 2026-12-08)
 
-This section records the build requirements derived from the repository's current files and the reusable build practices reviewed from the Lyrical README. Only project-specific requirements are carried over; NavMap APIs, links, and package assumptions are not applicable to NeuromindAI.
+This section records the initial build review before the ROS 2 scaffolding work below. Its ROS 2 findings and status table are a historical snapshot; section 8 records the later package additions and supersedes the earlier statement that package metadata was absent. Only project-specific build practices are recorded here.
 
 ### Verified repository facts
 
@@ -364,7 +364,7 @@ ros2 pkg executables neurobot_ros2
 | Motor/MQTT initialization removed from module import | Verified by source inspection |
 | Synthetic LiDAR scan metadata populated | Verified by source inspection |
 | Physical LiDAR driver | Not implemented |
-| Python syntax check | Pending |
+| Python syntax check for the updated LiDAR node | Passed (AST parse and scan-geometry/range invariant checks) |
 | ROS 2 colcon build | Not run |
 | Launch/runtime test | Not run |
 | Physical motor, sensor, and MQTT integration | Not run |
