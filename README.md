@@ -120,17 +120,27 @@ This checks that the root requirements can be imported. It does not validate mod
 
 The repository contains ROS 2-related Python files under `ros2/`, including sensor, motor, and swarm node experiments. A ROS 2 installation is therefore relevant when developing those components.
 
-However, the current root tree does not contain a ROS 2 package manifest (`package.xml`) or a corresponding package build definition for the `ros2/` directory. The launch file also references a package and node executables that are not yet fully declared as an installable ROS 2 package.
+The `ros2/` directory now has an initial `ament_python` package definition (`package.xml`, `setup.py`, `setup.cfg`), a package resource marker, and installed entry points for the three node modules currently present. The launch file was aligned to those implemented nodes; it no longer references the absent IMU and camera executables.
 
-**Consequently, `colcon build` is not a verified build command for this checkout yet.** Before enabling a workspace build, the ROS 2 component needs package metadata, declared runtime dependencies, installed node entry points, and a launch-file installation rule. These are implementation tasks, not assumptions made by this README.
-
-On a machine with ROS 2 installed, source the selected ROS 2 underlay before working on ROS 2 nodes:
+Build the package from the repository root on a machine with the matching ROS 2 distribution and colcon installed:
 
 ```bash
 source /opt/ros/<distro>/setup.bash
+
+BUILD_ROOT="${NEUROMINDAI_ROS_BUILD:-$HOME/.cache/neurobot/ros2}"
+mkdir -p "$BUILD_ROOT"
+
+colcon build \
+  --base-paths "$PWD/ros2" \
+  --build-base "$BUILD_ROOT/build" \
+  --install-base "$BUILD_ROOT/install" \
+  --log-base "$BUILD_ROOT/log"
+
+source "$BUILD_ROOT/install/setup.bash"
+ros2 pkg executables neurobot_ros2
 ```
 
-Replace `<distro>` with the locally installed distribution. This command only configures the shell; it does not make the current ROS 2 directory buildable by itself.
+Replace `<distro>` with the installed ROS 2 distribution. Keep build artifacts outside the checkout. The package scaffolding and launch wiring have been added, but an actual colcon build has not yet been run in this environment; treat compilation and runtime integration as pending verification.
 
 ### 5. Hardware and simulation safety
 
