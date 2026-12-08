@@ -21,72 +21,41 @@ except:
     use_qiskit = False
 
 # ------------------------------
-# 1️⃣ Dynamic repos list
+# 1. Local-only project data
 # ------------------------------
-REPO_URLS = [
-    "https://github.com/Web4application/EDQ-AI",
-    "https://github.com/Web4application/Brain",
-    "https://github.com/Web4application/enclov-AI",
-    "https://github.com/Web4application/swiftbot",
-    "https://github.com/Web4application/reallms",
-    "https://github.com/Web4application/kubu-hai.model.h5",
-    "https://github.com/Web4application/SERAI",
-    "https://github.com/Web4application/pilot_ai",
-    "https://github.com/Web4application/RODAAI",
-    "https://github.com/Web4application/congen-ai",
-    "https://github.com/Web4application/Lola-AI-Assistant",
-    "https://github.com/Web4application/project-upgrader-ai",
-    "https://github.com/Web4application/qubuhub-voice-narrator",
-    "https://github.com/Web4application/Ogugu",
-    "https://github.com/Web4application/AgbakoAI",
-    "https://github.com/Web4application/Neuralog",
-    "https://github.com/Web4application/Model",
-    "https://github.com/Web4application/roda_prompt_generator",
-    "https://github.com/Web4application/Lola"
-]
+# Read data from this repository only. No cloning, pulling, or external
+# repository synchronization is performed.
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-def clone_repos_dynamic(base_dir="repos"):
-    os.makedirs(base_dir, exist_ok=True)
-    for url in REPO_URLS:
-        repo_name = url.rstrip("/").split("/")[-1]
-        repo_path = os.path.join(base_dir, repo_name)
-        if not os.path.exists(repo_path):
-            os.system(f"git clone {url} {repo_path}")
-        else:
-            os.system(f"cd {repo_path} && git pull")
-    print(f"✅ {len(REPO_URLS)} repos cloned/synced successfully")
-
-clone_repos_dynamic()
+def iter_project_files(repo_path=PROJECT_ROOT):
+    excluded_dirs = {".git", ".venv", "venv", "__pycache__", "node_modules",
+                     "build", "dist", ".pytest_cache", ".mypy_cache"}
+    for root, dirs, files in os.walk(repo_path):
+        dirs[:] = sorted(d for d in dirs if d not in excluded_dirs)
+        for filename in sorted(files):
+            if filename.endswith((".txt", ".md", ".py", ".json")):
+                yield os.path.join(root, filename)
 
 # ------------------------------
 # 2️⃣ Extract numeric features
 # ------------------------------
 def extract_numeric_features(repo_path):
     features = []
-    for root, _, files in os.walk(repo_path):
-        for file in files:
-            if file.endswith(('.txt', '.md', '.py', '.json')):
-                try:
-                    path = os.path.join(root, file)
-                    content = open(path, 'r', encoding='utf-8', errors='ignore').read()
-                    num_lines = content.count('\n')
-                    num_words = len(content.split())
-                    num_chars = len(content)
-                    num_funcs = content.count('def ')
-                    num_classes = content.count('class ')
-                    num_comments = content.count('#')
-                    features.append([num_lines, num_words, num_chars, num_funcs, num_classes, num_comments])
-                except:
-                    pass
+    for path in iter_project_files(repo_path):
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+                content = handle.read()
+            features.append([
+                content.count("\n"), len(content.split()), len(content),
+                content.count("def "), content.count("class "), content.count("#")
+            ])
+        except (OSError, UnicodeError):
+            continue
     return features
 
 def build_numeric_data():
     all_features = []
-    for url in REPO_URLS:
-        repo_name = url.rstrip("/").split("/")[-1]
-        repo_path = os.path.join("repos", repo_name)
-        feats = extract_numeric_features(repo_path)
-        all_features.extend(feats)
+    all_features.extend(extract_numeric_features(PROJECT_ROOT))
     # pad/truncate to fixed size 16
     numeric_data = []
     for f in all_features:
@@ -102,14 +71,12 @@ print(f"Numeric features shape: {numeric_data.shape}")
 # ------------------------------
 def read_texts_from_repo(repo_path):
     texts = []
-    for root, _, files in os.walk(repo_path):
-        for file in files:
-            if file.endswith(('.txt', '.md', '.py', '.json')):
-                try:
-                    content = open(os.path.join(root, file), 'r', encoding='utf-8', errors='ignore').read()
-                    texts.append(content)
-                except:
-                    pass
+    for path in iter_project_files(repo_path):
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+                texts.append(handle.read())
+        except (OSError, UnicodeError):
+            continue
     return texts
 
 def tokenize_texts(texts, vocab=None, max_len=32):
@@ -124,13 +91,10 @@ def tokenize_texts(texts, vocab=None, max_len=32):
 
 def build_text_data():
     all_texts = []
-    for url in REPO_URLS:
-        repo_name = url.rstrip("/").split("/")[-1]
-        repo_path = os.path.join("repos", repo_name)
-        all_texts.extend(read_texts_from_repo(repo_path))
+    all_texts.extend(read_texts_from_repo(PROJECT_ROOT))
     tokenized, vocab = tokenize_texts(all_texts)
     vocab_size = len(vocab)+1
-    max_len = max(len(t) for t in tokenized)
+    max_len = max((len(t) for t in tokenized), default=1)
     text_data = torch.zeros(len(tokenized), max_len, dtype=torch.long)
     for i, t in enumerate(tokenized):
         text_data[i, :len(t)] = torch.tensor(t)
