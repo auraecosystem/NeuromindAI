@@ -305,3 +305,65 @@ After those items are implemented, build from a workspace with the ROS 2 underla
 | Hardware operation | Not tested |
 
 This guidance documents a reproducible setup path without claiming that the complete NeuromindAI stack currently builds or runs end-to-end.
+
+
+---
+
+## 8. ROS 2 package scaffolding added
+
+The ROS 2 subtree now has an initial `ament_python` package definition:
+
+- `ros2/package.xml` declares the build type and runtime dependencies.
+- `ros2/setup.py` installs the node modules, console entry points, and launch files.
+- `ros2/setup.cfg` places ROS 2 executables in the expected package lib directory.
+- `ros2/resource/neurobot_ros2` provides the ament resource-index marker.
+- `ros2/nodes/__init__.py` makes the existing node directory installable as the package module.
+- The launch description now starts only the three node executables that exist in the repository: LiDAR, motor, and swarm. The previously referenced IMU and camera executables were not present and have not been fabricated.
+
+### Node initialization changes
+
+- The motor node now reads its serial device and baud rate from ROS parameters. A missing serial device is reported, and motor commands are ignored instead of crashing module import.
+- The swarm node now reads MQTT broker, port, and client ID from ROS parameters. MQTT connection is attempted during node initialization, not Python module import; unavailable MQTT does not prevent package discovery.
+
+Default parameters:
+| Node | Parameter | Default |
+| --- | --- | --- |
+| motor_node | `serial_port` | `/dev/ttyUSB0` |
+| motor_node | `baud_rate` | `115200` |
+| swarm_node | `mqtt_broker` | `localhost` |
+| swarm_node | `mqtt_port` | `1883` |
+| swarm_node | `mqtt_client_id` | `neurobot01` |
+
+### Build command
+
+From the repository root, on a machine with a compatible ROS 2 distribution and colcon:
+
+```bash
+source /opt/ros/<distro>/setup.bash
+BUILD_ROOT="${NEUROMINDAI_ROS_BUILD:-$HOME/.cache/neurobot/ros2}"
+mkdir -p "$BUILD_ROOT"
+
+colcon build \
+  --base-paths "$PWD/ros2" \
+  --build-base "$BUILD_ROOT/build" \
+  --install-base "$BUILD_ROOT/install" \
+  --log-base "$BUILD_ROOT/log"
+
+source "$BUILD_ROOT/install/setup.bash"
+ros2 pkg executables neurobot_ros2
+```
+
+### Verification status
+
+| Check | Status |
+| --- | --- |
+| ROS 2 package manifest and setup metadata added | Verified in repository |
+| Three existing node entry points declared | Verified in repository |
+| Launch file references only implemented nodes | Verified in repository |
+| Motor/MQTT initialization removed from module import | Verified by source inspection |
+| Python syntax check | Pending |
+| ROS 2 colcon build | Not run |
+| Launch/runtime test | Not run |
+| Physical motor, sensor, and MQTT integration | Not run |
+
+The package metadata is an initial integration layer, not proof of a successful ROS 2 build. Confirm dependency names against the target ROS 2 distribution and run the build and runtime checks before treating this package as release-ready.
